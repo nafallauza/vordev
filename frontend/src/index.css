@@ -156,3 +156,39 @@ dialog.project-dialog::backdrop {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Gelembung chat di section Proses: muncul satu per satu (kelas .is-on dipasang saat panel terlihat). */
+.bubble { opacity: 0; }
+.bubble.is-on { animation: bubbleIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes bubbleIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bubble { opacity: 1; }
+  .bubble.is-on { animation: none; }
+}
+
+/* Warna bagian bawah mengikuti tombol Siang/Malam di header.
+   Malam = gelap lembut (cokelat hangat, bukan hitam pekat), Siang = terang hangat (krem + kartu putih). */
+.vd-lower {
+  --vd-bg: #1c1a19; --vd-bg-alt: #22201e; --vd-card: #2a2725; --vd-footer: #161413;
+  --vd-hover: rgb(255 255 255 / 0.04); --vd-line: rgb(255 255 255 / 0.09); --vd-line-strong: rgb(255 255 255 / 0.22);
+  --vd-ink: #f3ede6; --vd-ink-2: #d2c9bf; --vd-ink-3: #a39a90; --vd-accent-text: #ff7a1f;
+}
+.vd-lower[data-theme="day"] {
+  --vd-bg: #f7f2ea; --vd-bg-alt: #efe8dd; --vd-card: #ffffff; --vd-footer: #eae2d6;
+  --vd-hover: rgb(31 26 21 / 0.04); --vd-line: rgb(31 26 21 / 0.12); --vd-line-strong: rgb(31 26 21 / 0.25);
+  --vd-ink: #1f1a15; --vd-ink-2: #4a433c; --vd-ink-3: #6b6158; --vd-accent-text: #a63a0a;
+}
+.vd-lower section, .vd-lower footer { transition: background-color 0.5s, color 0.5s; }
+
+/* Pita karya di Tentang: berjalan pelan, berhenti saat disorot/difokus. */
+.vd-marquee { overflow: hidden; }
+.vd-marquee-track { animation: vd-marquee 55s linear infinite; }
+.vd-marquee:hover .vd-marquee-track, .vd-marquee:focus-within .vd-marquee-track { animation-play-state: paused; }
+@keyframes vd-marquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .vd-marquee { overflow-x: auto; }
+  .vd-marquee-track { animation: none; }
+}

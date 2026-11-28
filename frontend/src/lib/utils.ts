@@ -1,3 +1,9 @@
+/**
+ * Domain final website, contoh "https://vordev.id". Dipakai saat build untuk canonical,
+ * og:url, gambar preview WhatsApp, dan sitemap.xml. Kosong = bagian itu dilewati.
+ */
+export const SITE_URL = "";
+
 /** Join conditional classes. */
 export function cn(...values: Array<string | false | null | undefined>): string {
   return values.filter(Boolean).join(" ");
@@ -25,3 +31,10 @@ export const waLink = (text: string): string =>
 /** Standard consultation message, e.g. consultLink("pembuatan Company Profile"). */
 export const consultLink = (topic: string): string =>
   waLink(`Halo VORDEV, saya ingin konsultasi mengenai ${topic} untuk bisnis saya.`);
+
+/** Cek WebGL tanpa menahan konteksnya (dipakai sebelum mengunduh three.js). */
+export function hasWebGL(): boolean {
+  const gl = document.createElement("canvas").getContext("webgl2") ?? document.createElement("canvas").getContext("webgl");
+  gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  return !!gl;
+}

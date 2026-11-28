@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { OVERVIEW_CAMERA, STATIONS, type StationId } from "@/data/content";
 import { buildStudioRoom, type InteractiveTarget } from "@/scene/buildStudioRoom";
-import { cn } from "@/lib/utils";
+import StudioFallback from "@/components/StudioFallback";
 
 interface StudioCanvasProps {
   activeStation: StationId;
@@ -11,6 +11,8 @@ interface StudioCanvasProps {
   isDay: boolean;
   onSelectStation: (station: StationId) => void;
   onToggleDay: () => void;
+  /** Dipanggil kalau WebGL ternyata gagal dibuat, supaya halaman ganti ke tampilan statis. */
+  onUnavailable?: () => void;
 }
 
 export default function StudioCanvas({
@@ -19,6 +21,7 @@ export default function StudioCanvas({
   isDay,
   onSelectStation,
   onToggleDay,
+  onUnavailable,
 }: StudioCanvasProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const [webglFailed, setWebglFailed] = useState(false);
@@ -87,6 +90,7 @@ export default function StudioCanvas({
       });
     } catch {
       setWebglFailed(true);
+      onUnavailable?.();
       return;
     }
 
@@ -310,28 +314,7 @@ export default function StudioCanvas({
     };
   }, []);
 
-  if (webglFailed) {
-    return (
-      <div
-        className={cn(
-          "flex h-full w-full items-center justify-center px-6 text-center",
-          isDay ? "bg-[#E5E1D8] text-[#141414]" : "bg-[#131417] text-[#F5F5F4]"
-        )}
-      >
-        <div className="max-w-md">
-          <img
-            src={isDay ? "/assets/logo-dark.svg" : "/assets/logo-light.svg"}
-            alt="VORDEV"
-            className="mx-auto h-9 w-auto"
-          />
-          <p className="mt-4 text-sm opacity-75">
-            Browser Anda tidak mengaktifkan WebGL. Gunakan menu di bawah untuk menjelajahi Karya,
-            Layanan, Alur Kerja, FAQ, dan Kontak VORDEV.
-          </p>
-        </div>
-      </div>
-    );
-  }
+  if (webglFailed) return <StudioFallback mode="static" isDay={isDay} />;
 
   return <div ref={mountRef} className="relative h-full w-full select-none overflow-hidden" />;
 }

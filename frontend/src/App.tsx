@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
-import StudioCanvas from "@/components/StudioCanvas";
+import { Suspense, lazy, useEffect, useState } from "react";
+import { ArrowDown, ArrowUpRight, BadgeCheck, Menu, MessageCircle, Moon, Sun, X } from "lucide-react";
+import StudioFallback from "@/components/StudioFallback";
 import StationDrawer from "@/components/StationDrawer";
 import PageSections from "@/components/PageSections";
 import { PROJECTS, type StationId } from "@/data/content";
-import { cn } from "@/lib/utils";
+import { cn, hasWebGL } from "@/lib/utils";
 import { initScroll } from "@/lib/scroll";
 
 const NAV_LINKS = [
@@ -15,16 +15,20 @@ const NAV_LINKS = [
 ];
 
 const CHAPTER_RAIL = [
-  { id: "studio", code: "3D", label: "Studio 3D", href: "#studio" },
-  { id: "tentang", code: "01", label: "Tentang", href: "#tentang" },
-  { id: "karya", code: "02", label: "Karya", href: "#karya" },
-  { id: "layanan", code: "03", label: "Layanan", href: "#layanan" },
-  { id: "proses", code: "04", label: "Cara kerja", href: "#proses" },
-  { id: "faq", code: "05", label: "Pertanyaan", href: "#faq" },
-  { id: "kontak", code: "06", label: "Kontak", href: "#kontak" },
+  { id: "studio", label: "Studio 3D", href: "#studio" },
+  { id: "tentang", label: "Tentang", href: "#tentang" },
+  { id: "karya", label: "Karya", href: "#karya" },
+  { id: "layanan", label: "Layanan", href: "#layanan" },
+  { id: "proses", label: "Cara kerja", href: "#proses" },
+  { id: "kenapa", label: "Kenapa kami", href: "#kenapa" },
+  { id: "faq", label: "Pertanyaan", href: "#faq" },
+  { id: "kontak", label: "Kontak", href: "#kontak" },
 ];
 
 const SECTION_IDS = CHAPTER_RAIL.map((c) => c.id);
+
+// three.js (±200 KB) baru diunduh setelah halaman tampil, dan hanya kalau perangkat mendukung WebGL.
+const StudioCanvas = lazy(() => import("@/components/StudioCanvas"));
 
 export default function App() {
   const [activeStation, setActiveStation] = useState<StationId>("overview");
@@ -33,11 +37,15 @@ export default function App() {
   const [screenIdx, setScreenIdx] = useState(0);
   const [isDay, setIsDay] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  // null = belum dicek (juga di HTML hasil build), false = tanpa WebGL, true = ruangan 3D dimuat.
+  const [webgl, setWebgl] = useState<boolean | null>(null);
 
   const activeProject = PROJECTS[projectIdx] ?? PROJECTS[0];
   const activeScreenSrc = (activeProject.screens[screenIdx] ?? activeProject.screens[0]).src;
 
   useEffect(() => initScroll(), []);
+
+  useEffect(() => setWebgl(hasWebGL()), []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -64,12 +72,8 @@ export default function App() {
     return () => io.disconnect();
   }, []);
 
-  const railOnLight =
-    activeSection === "tentang" ||
-    activeSection === "layanan" ||
-    activeSection === "faq" ||
-    activeSection === "kontak" ||
-    (activeSection === "studio" && isDay);
+  // Bagian bawah gelap; hanya Kontak (oranye) dan studio versi siang yang terang.
+  const railOnLight = isDay || activeSection === "kontak";
 
   const handleSelectProject = (idx: number, nextScreen = 0) => {
     setProjectIdx(idx);
@@ -138,7 +142,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setIsDay((d) => !d)}
-              aria-label={isDay ? "Ganti ke suasana malam" : "Ganti ke suasana siang"}
+              aria-label={isDay ? "Ganti ke tampilan malam (gelap)" : "Ganti ke tampilan siang (terang)"}
               className={cn(
                 "inline-flex min-h-[40px] items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors hover:border-brand",
                 isDay ? "border-black/15" : "border-white/15"
@@ -239,7 +243,7 @@ export default function App() {
             >
               <span
                 className={cn(
-                  "tabular text-[10px] font-semibold uppercase tracking-[0.08em] transition-all",
+                  "text-[11px] font-medium transition-all",
                   isActive
                     ? "opacity-100 text-brand"
                     : cn(
@@ -248,7 +252,7 @@ export default function App() {
                       )
                 )}
               >
-                {item.code}
+                {item.label}
               </span>
               <span
                 className={cn(
@@ -279,18 +283,31 @@ export default function App() {
             VORDEV — Studio Website Company Profile, Portofolio, dan Sistem Web Custom
           </h1>
 
-          <StudioCanvas
-            activeStation={activeStation}
-            activeScreenSrc={activeScreenSrc}
-            isDay={isDay}
-            onSelectStation={setActiveStation}
-            onToggleDay={() => setIsDay((d) => !d)}
-          />
+          {webgl ? (
+            <Suspense fallback={<StudioFallback mode="loading" isDay={isDay} />}>
+              <StudioCanvas
+                activeStation={activeStation}
+                activeScreenSrc={activeScreenSrc}
+                isDay={isDay}
+                onSelectStation={setActiveStation}
+                onToggleDay={() => setIsDay((d) => !d)}
+                onUnavailable={() => setWebgl(false)}
+              />
+            </Suspense>
+          ) : (
+            <StudioFallback mode={webgl === false ? "static" : "loading"} isDay={isDay} />
+          )}
 
           {/* Bottom-Right Hero Statement & Action Cue */}
           {activeStation === "overview" && (
             <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-end px-6 pb-7 sm:px-10 sm:pb-10">
-              <div className="pointer-events-auto flex max-w-xl flex-col items-end text-right">
+              <div
+                className={cn(
+                  "pointer-events-auto flex max-w-xl flex-col items-end text-right",
+                  // Siang: ruangan 3D terang tapi dinding kayunya gelap, jadi teks gelap butuh alas krem.
+                  isDay && "rounded-2xl bg-[#F7F2EA]/90 p-5 shadow-[0_18px_40px_-24px_rgba(31,26,21,0.45)] ring-1 ring-black/5 sm:p-6"
+                )}
+              >
                 <p
                   className={cn(
                     "font-display text-4xl font-bold leading-[0.98] tracking-[-0.04em] sm:text-5xl lg:text-[3.6rem]",
@@ -299,9 +316,9 @@ export default function App() {
                       : "text-[#FAFAFA] drop-shadow-[0_4px_22px_rgba(0,0,0,0.78)]"
                   )}
                 >
-                  <span className="block">Ide Anda.</span>
+                  <span className="block">Website rapi.</span>
                   <span className="mt-1 block">
-                    Kami wujudkan<span className="text-brand">.</span>
+                    Milik Anda sepenuhnya<span className="text-brand">.</span>
                   </span>
                 </p>
                 <p
@@ -310,8 +327,12 @@ export default function App() {
                     isDay ? "text-[#44403C]" : "text-[#D0D0D4]"
                   )}
                 >
-                  Company profile, portofolio &amp; web custom — desain rapi, source code 100% milik
-                  Anda.
+                  Company profile, portofolio, dan web custom yang dikerjakan langsung. Source code,
+                  domain, dan akses diserahkan penuh ke Anda.
+                </p>
+                <p className={cn("mt-2.5 text-xs sm:text-sm", isDay ? "text-[#44403C]" : "text-[#A9A8A4]")}>
+                  <BadgeCheck size={16} strokeWidth={1.75} className="-mt-0.5 mr-1.5 inline text-brand" aria-hidden="true" />
+                  Dipercaya {PROJECTS[0].title}, {PROJECTS[1].title}, dan {PROJECTS.length - 2} klien lain
                 </p>
                 <div className="mt-4 flex flex-wrap justify-end gap-2.5">
                   <a
@@ -353,6 +374,17 @@ export default function App() {
         {/* Scrollable Editorial Sections Below the 3D Studio Hero */}
         <PageSections isDay={isDay} onSyncMonitorProject={handleSelectProject} />
       </main>
+
+      {/* HP: tombol konsultasi selalu terlihat setelah hero (disembunyikan di Kontak supaya tidak dobel). */}
+      {activeSection !== "studio" && activeSection !== "kontak" && (
+        <a
+          href="#kontak"
+          className="fixed inset-x-4 bottom-4 z-40 flex min-h-[54px] items-center justify-center gap-2 rounded-md bg-brand text-sm font-semibold text-[#0B0B0B] shadow-[0_14px_32px_-12px_rgba(0,0,0,0.7)] lg:hidden"
+        >
+          <MessageCircle size={17} strokeWidth={1.75} aria-hidden="true" />
+          Konsultasi gratis
+        </a>
+      )}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowUpRight, Check, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, FileDown, MessageCircle, Rocket, ShoppingBag } from "lucide-react";
 import { TEMPLATES, type TemplateItem } from "@/data/content";
 import { cn, consultLink } from "@/lib/utils";
 
@@ -11,17 +11,17 @@ const templateHref = (id: string) => (id === "semua" ? "/template" : `/template?
 
 const LYNK_STEPS = [
   {
-    step: "01",
+    icon: ShoppingBag,
     title: "Pilih & bayar di Lynk.id",
     detail: "Checkout langsung lewat QRIS, e-wallet, atau VA tanpa perlu bikin akun rumit.",
   },
   {
-    step: "02",
+    icon: FileDown,
     title: "Terima ZIP & panduan otomatis",
     detail: "Setelah lunas, Lynk.id mengirim file source code rapi beserta panduan ganti isi & upload.",
   },
   {
-    step: "03",
+    icon: Rocket,
     title: "Pasang sendiri atau terima beres",
     detail: "Ikuti panduan untuk edit sendiri, atau klik tombol WA jika ingin kami bantu pasang sampai tayang.",
   },
@@ -90,9 +90,13 @@ function TemplateGrid({ limit }: { limit?: number }) {
                     <h3 className="font-display text-base font-bold text-[#1B1C1E] group-hover:text-[#C24E00]">
                       {t.title}
                     </h3>
-                    <span className="tabular shrink-0 text-sm font-semibold text-[#1B1C1E]">
-                      {t.price}
-                    </span>
+                    {t.lynkUrl ? (
+                      <span className="tabular shrink-0 text-sm font-semibold text-[#1B1C1E]">{t.price}</span>
+                    ) : (
+                      <span className="shrink-0 rounded-sm bg-[#FF6600]/15 px-2 py-0.5 text-xs font-semibold text-[#9A3412]">
+                        Segera rilis
+                      </span>
+                    )}
                   </div>
                   <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#57534E]">
                     {t.description}
@@ -214,7 +218,7 @@ function TemplateDetail({ t }: { t: TemplateItem }) {
         <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] sm:text-4xl">
           {t.title}
         </h1>
-        <p className="tabular mt-3 font-display text-2xl font-bold">{t.price}</p>
+        <p className="tabular mt-3 font-display text-2xl font-bold">{t.lynkUrl ? t.price : "Segera rilis"}</p>
         <p className="mt-4 text-sm leading-relaxed text-[#44403C] sm:text-base">{t.description}</p>
 
         <div className="mt-6 rounded-md border border-black/15 bg-[#F6F5F2] p-5">
@@ -233,14 +237,25 @@ function TemplateDetail({ t }: { t: TemplateItem }) {
 
         <div className="mt-6 flex flex-col gap-2.5 sm:flex-row lg:flex-col xl:flex-row">
           <a
-            href={t.lynkUrl}
+            href={t.lynkUrl || consultLink(`kabar rilis template ${t.title}`)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-md bg-brand px-6 text-sm font-semibold text-[#0B0B0B] transition-colors hover:bg-brand-hover"
           >
-            <span>Beli di Lynk.id</span>
+            <span>{t.lynkUrl ? "Beli di Lynk.id" : "Kabari saya saat rilis"}</span>
             <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
           </a>
+          {t.demoUrl && (
+            <a
+              href={t.demoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-md border border-black/15 bg-white px-5 text-sm font-semibold text-[#1B1C1E] transition-colors hover:border-[#1B1C1E]"
+            >
+              <span>Lihat demo</span>
+              <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
+            </a>
+          )}
           <a
             href={consultLink(`bantu pasang atau tanya template ${t.title}`)}
             target="_blank"
@@ -257,10 +272,10 @@ function TemplateDetail({ t }: { t: TemplateItem }) {
             Cara beli &amp; pakai
           </p>
           <ol className="mt-3 space-y-2 text-xs leading-relaxed text-[#44403C]">
-            {LYNK_STEPS.map((s) => (
-              <li key={s.step}>
+            {LYNK_STEPS.map((s, i) => (
+              <li key={s.title}>
                 <strong className="tabular font-semibold text-[#1B1C1E]">
-                  {s.step}. {s.title}:
+                  {i + 1}. {s.title}:
                 </strong>{" "}
                 {s.detail}
               </li>
@@ -283,9 +298,9 @@ export function TemplatePage({ id }: { id: string }) {
   return (
     <div className="min-h-screen bg-[#E4E2DD] text-[#1B1C1E]">
       <header className="sticky top-0 z-30 border-b border-black/10 bg-[#E4E2DD]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-4 px-5 sm:px-8">
-          <a href="/" aria-label="VORDEV — Beranda">
-            <img src="/assets/logo-dark.svg" alt="VORDEV" width={106} height={28} className="h-6 w-auto" />
+        <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
+          <a href="/" aria-label="VORDEV — Beranda" className="inline-flex min-h-[44px] items-center">
+            <img src="/assets/logo-dark.svg" alt="VORDEV" width={112} height={30} className="h-[25px] w-auto sm:h-[27px]" />
           </a>
 
           <nav aria-label="Navigasi utama" className="hidden items-center gap-1 sm:flex">
@@ -309,6 +324,13 @@ export function TemplatePage({ id }: { id: string }) {
             ))}
           </nav>
           <a
+            href="/#kontak"
+            className="hidden min-h-[40px] items-center gap-1.5 rounded-md bg-brand px-4 text-sm font-semibold text-[#0B0B0B] transition-colors hover:bg-brand-hover sm:inline-flex"
+          >
+            <span>Mulai proyek</span>
+            <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" />
+          </a>
+          <a
             href={isAll ? "/" : templateHref("semua")}
             className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-[#44403C] hover:text-[#1B1C1E] sm:hidden"
           >
@@ -318,7 +340,7 @@ export function TemplatePage({ id }: { id: string }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1240px] px-5 pb-20 pt-10 sm:px-8 lg:pt-12">
+      <main className="mx-auto max-w-[1600px] px-5 pb-20 pt-10 sm:px-8 lg:px-12 lg:pt-12">
         {isAll ? (
           <>
             <div className="flex flex-col gap-4 border-b border-black/15 pb-8 lg:flex-row lg:items-end lg:justify-between">
@@ -338,13 +360,13 @@ export function TemplatePage({ id }: { id: string }) {
             <ol className="my-8 grid grid-cols-1 gap-4 md:grid-cols-3">
               {LYNK_STEPS.map((s) => (
                 <li
-                  key={s.step}
+                  key={s.title}
                   className="rounded-md border border-black/15 bg-[#F6F5F2] p-5"
                 >
-                  <span className="tabular font-display text-xs font-bold text-[#C24E00]">
-                    Langkah {s.step}
-                  </span>
-                  <h2 className="mt-1.5 font-display text-base font-bold">{s.title}</h2>
+                  <h2 className="flex items-center gap-2.5 font-display text-base font-bold">
+                    <s.icon size={18} strokeWidth={1.75} className="shrink-0 text-[#C24E00]" aria-hidden="true" />
+                    {s.title}
+                  </h2>
                   <p className="mt-1.5 text-xs leading-relaxed text-[#57534E]">{s.detail}</p>
                 </li>
               ))}
@@ -359,6 +381,18 @@ export function TemplatePage({ id }: { id: string }) {
                   </p>
                 )}
                 <TemplateGrid />
+                <p className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-black/15 pt-6 text-sm text-[#44403C]">
+                  Template company profile berikutnya sedang kami siapkan.
+                  <a
+                    href={consultLink("kabar rilis template VORDEV berikutnya")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-[#1B1C1E] underline decoration-black/25 underline-offset-4 hover:decoration-[#1B1C1E]"
+                  >
+                    <MessageCircle size={15} strokeWidth={1.75} aria-hidden="true" />
+                    Kabari saya
+                  </a>
+                </p>
               </>
             ) : (
               <div className="rounded-md border border-black/15 bg-[#F6F5F2] p-8 sm:p-10">

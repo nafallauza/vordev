@@ -397,12 +397,37 @@ export interface TemplateItem {
   includes: string[];
   images: string[]; // gambar pertama jadi sampul kotak
   video?: string; // link embed YouTube, contoh "https://www.youtube-nocookie.com/embed/ID"
-  lynkUrl: string;
+  lynkUrl: string; // kosong = belum rilis: tampil "Segera rilis" + tombol minta dikabari lewat WhatsApp
+  demoUrl?: string; // link demo online, kosong = tombol demo disembunyikan
   dummy?: boolean;
 }
 
 // shortcut: data dummy (gambar pinjam dari karya), hanya tampil di mode dev. Ganti dengan template asli lalu hapus `dummy`.
 export const TEMPLATES: TemplateItem[] = [
+  {
+    id: "index",
+    title: "Index",
+    category: "Portofolio",
+    price: "", // diisi saat rilis, contoh "Rp199.000"
+    description:
+      "Portofolio untuk desainer, developer, dan kreatif: nama besar dengan foto, karya yang bergeser saat di-scroll, halaman studi kasus untuk tiap proyek, dan 4 pilihan warna.",
+    includes: [
+      "7 bagian + halaman detail tiap proyek",
+      "4 pilihan warna, termasuk mode gelap",
+      "Semua isi diatur dari satu file",
+      "Judul, deskripsi, dan preview WhatsApp per halaman",
+      "Panduan lengkap berbahasa Indonesia",
+    ],
+    images: [
+      "/assets/templates/index-1.webp",
+      "/assets/templates/index-2.webp",
+      "/assets/templates/index-3.webp",
+      "/assets/templates/index-4.webp",
+      "/assets/templates/index-5.webp",
+    ],
+    lynkUrl: "",
+    demoUrl: "",
+  },
   {
     id: "portofolio-minimal",
     title: "Folio Minimal",
